@@ -1,15 +1,3 @@
-"""Scraper berita AI/Generative AI dari detik.com dan cnnindonesia.com.
-
-Jalankan dari folder repo:
-  python Group4_Scraping.py index    -> CNN (API + halaman tag) + indeks pencarian Detik
-  python Group4_Scraping.py fetch    -> unduh isi artikel Detik yang ada di detik_selected.csv
-                                         (detik_selected.csv dibuat oleh notebook 01)
-  python Group4_Scraping.py liputan6 -> halaman tag + isi artikel Liputan6
-
-Semua tahap resumable: hasil ditulis bertahap ke scraped/*.jsonl dan permintaan yang sudah selesai
-tidak diulang. robots.txt kedua situs mengizinkan user-agent umum (`User-agent: *` / `Allow: /`);
-scraper tetap memberi jeda antar permintaan.
-"""
 import calendar
 import json
 import re
@@ -23,17 +11,16 @@ import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
-ROOT = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()   # folder repo
+ROOT = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 RAW = ROOT / "scraped"
 RAW.mkdir(parents=True, exist_ok=True)
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/130.0 Safari/537.36")
 HEADERS = {"User-Agent": UA, "Accept-Language": "id-ID,id;q=0.9,en;q=0.8"}
-DELAY = 0.5          # jeda per permintaan per thread (detik)
+DELAY = 0.5
 WORKERS = int(__import__("os").environ.get("SCRAPE_WORKERS", 4))
 
-# Periode: rilis publik ChatGPT (30 Nov 2022) s.d. 31 Okt 2026
 START = (2022, 12)
 END = (2026, 10)
 
@@ -55,7 +42,6 @@ def session():
 
 
 def get(url, params=None, tries=4):
-    """GET dengan retry + backoff. Mengembalikan Response atau None."""
     for i in range(tries):
         try:
             r = session().get(url, params=params, timeout=30)
@@ -64,7 +50,7 @@ def get(url, params=None, tries=4):
                 return r
             if r.status_code in (404, 410):
                 return None
-            time.sleep(3 * (i + 1))          # 429/5xx -> tunggu lebih lama
+            time.sleep(3 * (i + 1))
         except requests.RequestException:
             time.sleep(3 * (i + 1))
     return None
@@ -90,9 +76,7 @@ def months():
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
 
-# --------------------------------------------------------------------------
-# DETIK: halaman pencarian per kata kunci x bulan
-# --------------------------------------------------------------------------
+
 DETIK_SEARCH = "https://www.detik.com/search/searchall"
 
 
@@ -157,9 +141,7 @@ def run_detik_index():
                 print(f"  {i}/{len(jobs)} job, +{n} baris", flush=True)
 
 
-# --------------------------------------------------------------------------
-# CNN INDONESIA: API pencarian (mengembalikan isi artikel lengkap)
-# --------------------------------------------------------------------------
+
 CNN_API = "https://www.cnnindonesia.com/api/v3/search"
 
 
@@ -207,10 +189,7 @@ def run_cnn():
         print(f"[cnn] '{kw}': +{got} artikel baru (total {len(seen)})", flush=True)
 
 
-# --------------------------------------------------------------------------
-# CNN INDONESIA: halaman tag (API pencarian hanya menjangkau +-1 tahun terakhir,
-# halaman tag menjangkau sampai awal 2023) + isi artikel
-# --------------------------------------------------------------------------
+
 CNN_TAGS = ["kecerdasan-buatan", "ai", "artificial-intelligence", "chatgpt", "openai", "chatbot",
             "deepfake", "gemini", "deepseek", "teknologi-ai", "generative-ai", "ai-generatif",
             "copilot", "google-gemini", "sam-altman", "nvidia"]
@@ -287,9 +266,7 @@ def run_cnn_fetch():
                 print(f"  {i}/{len(futs)}", flush=True)
 
 
-# --------------------------------------------------------------------------
-# DETIK: isi artikel
-# --------------------------------------------------------------------------
+
 def detik_article(url):
     r = get(url, params={"single": 1})
     if r is None:
@@ -334,11 +311,7 @@ def run_detik_fetch():
                 print(f"  {i}/{len(urls)}", flush=True)
 
 
-# --------------------------------------------------------------------------
-# LIPUTAN6: halaman tag (robots.txt mengizinkan /tag/, melarang /search) + isi artikel.
-# Catatan: Antara tidak dipakai karena setiap artikelnya mencantumkan larangan crawling/pengindeksan
-# otomatis untuk AI tanpa izin tertulis, walaupun robots.txt-nya mengizinkan.
-# --------------------------------------------------------------------------
+
 L6_TAGS = ["kecerdasan-buatan", "artificial-intelligence", "ai", "chatgpt", "openai", "deepfake", "chatbot",
            "generative-ai", "ai-generatif", "gemini-ai", "deepseek", "teknologi-ai", "google-gemini", "copilot"]
 L6_URL_RE = re.compile(r"https://www\.liputan6\.com/([a-z0-9-]+)/read/(\d+)/[^?#\"]+")
@@ -348,7 +321,7 @@ def l6_tag_pages(tag, max_pages=60):
     out, page = [], 1
     while page <= max_pages:
         r = get(f"https://www.liputan6.com/tag/{tag}", params={"page": page})
-        if r is None:                       # 404 = melewati halaman terakhir
+        if r is None:
             break
         soup = BeautifulSoup(r.content, "lxml")
         main = soup.select_one("div.tags--layout--right_all")
