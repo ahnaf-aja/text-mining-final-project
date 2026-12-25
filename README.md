@@ -56,7 +56,7 @@ https://drive.google.com/drive/folders/1yUDHRG9jVXBE67T6BL7zzd_c1g9msdfs?usp=sha
 
 Artikel dikumpulkan dari halaman publik detik.com, cnnindonesia.com, dan liputan6.com sesuai `robots.txt`
 masing-masing situs (halaman yang dilarang, seperti `/search` Liputan6, tidak diakses), untuk keperluan
-akademik. Antaranews tidak dipakai karena setiap artikelnya melarang crawling/pengindeksan otomatis untuk AI.
+akademik. Antaranews tidak digunakankarena setiap artikelnya melarang crawling/pengindeksan otomatis untuk AI.
 Hak cipta isi artikel tetap milik penerbit.
 
 Semua CSV disimpan dalam UTF-8 dengan BOM sehingga dapat dibuka langsung di Excel. Kolom `url` berisi
