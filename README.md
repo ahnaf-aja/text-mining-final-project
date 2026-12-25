@@ -1,6 +1,6 @@
 # Analisis Dinamika Topik Pemberitaan Generative AI pada Media Online Indonesia Menggunakan BERTopic
 
-Final Project **DTSC6008001 – Text Mining**, BINUS University — Group 4
+Final Project **DTSC6008001 – Text Mining**, BINUS University Group 4
 
 - 2802394443 – Shaquille Ahnaf Fawwaz
 - 2802402073 – Reynard Mulia
@@ -50,7 +50,7 @@ Pelatihan diuji pada GPU RTX 4070 Laptop (8 GB).
 
 ## Video penjelasan
 
-`<<link video>>`
+https://drive.google.com/drive/folders/1yUDHRG9jVXBE67T6BL7zzd_c1g9msdfs?usp=sharing 
 
 ## Catatan data
 
